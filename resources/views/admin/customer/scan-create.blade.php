@@ -55,54 +55,85 @@
                 </div>
 
                 <div class="p-6 space-y-5">
+                    @if($errors->any())
+                        <div class="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm">
+                            <p class="font-semibold mb-1">Please fix the following errors:</p>
+                            <ul class="list-disc list-inside space-y-0.5">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Customer Name <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" id="field_name" required class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                        <input type="text" name="name" id="field_name" value="{{ old('name') }}" required class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Father's Name</label>
-                            <input type="text" name="father_name" id="field_father_name" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                            <input type="text" name="father_name" id="field_father_name" value="{{ old('father_name') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Gotra</label>
-                            <input type="text" name="gotra" id="field_gotra" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                            <input type="text" name="gotra" id="field_gotra" value="{{ old('gotra') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Label Name</label>
-                        <input type="text" name="label_name" id="field_label_name" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                        <input type="text" name="label_name" id="field_label_name" value="{{ old('label_name') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">City</label>
-                            <input type="text" name="city" id="field_city" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                            <input type="text" name="city" id="field_city" value="{{ old('city') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Pincode</label>
-                            <input type="text" name="pincode" id="field_pincode" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                            <input type="text" name="pincode" id="field_pincode" value="{{ old('pincode') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Mobile / Phone Number</label>
-                        <input type="text" name="mobile" id="field_mobile" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                        <input type="text" name="mobile" id="field_mobile" value="{{ old('mobile') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Address Line 2</label>
-                        <input type="text" name="address2" id="field_address2" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
+                        <input type="text" name="address2" id="field_address2" value="{{ old('address2') }}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2.5">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">Office / Firm Address</label>
-                        <textarea name="office_address" id="field_office_address" rows="3" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm"></textarea>
+                        <textarea name="office_address" id="field_office_address" rows="3" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm">{{ old('office_address') }}</textarea>
                     </div>
 
                     <input type="hidden" name="status" value="active">
+
+                    <!-- Family Members Section -->
+                    <div class="pt-5 border-t border-gray-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center space-x-2">
+                                <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Family Members</h3>
+                                <span id="familyCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">0</span>
+                            </div>
+                            <button type="button" id="addFamilyMemberBtn" class="inline-flex items-center justify-center px-3 py-1.5 border border-transparent text-xs font-semibold rounded-lg text-white bg-purple-600 hover:bg-purple-700 shadow-sm transition">
+                                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                Add Family Member
+                            </button>
+                        </div>
+
+                        <div id="familyEmptyState" class="border border-dashed border-gray-300 rounded-lg p-5 text-center text-xs text-gray-500 bg-gray-50">
+                            No family members detected yet. Upload a slip or click "Add Family Member" to add manually.
+                        </div>
+
+                        <div id="familyMembersContainer" class="space-y-4"></div>
+                    </div>
                 </div>
 
                 <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex justify-end space-x-3">
@@ -121,6 +152,150 @@ document.addEventListener('DOMContentLoaded', function () {
     const imgPreview = document.getElementById('scannedImagePreview');
     const changeImageBtn = document.getElementById('changeImageBtn');
     const loadingState = document.getElementById('loadingState');
+    const familyContainer = document.getElementById('familyMembersContainer');
+    const familyEmptyState = document.getElementById('familyEmptyState');
+    const familyCountBadge = document.getElementById('familyCountBadge');
+    const addFamilyMemberBtn = document.getElementById('addFamilyMemberBtn');
+    let familyIndex = 0;
+
+    function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function normalizeGender(value) {
+        if (!value) return '';
+        const g = String(value).trim().toLowerCase();
+        if (g === 'm' || g === 'male') return 'male';
+        if (g === 'f' || g === 'female') return 'female';
+        if (g === 'other') return 'other';
+        return '';
+    }
+
+    function normalizeDate(value) {
+        if (!value) return '';
+        const str = String(value).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+            return str;
+        }
+        const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (dmy) {
+            const day = dmy[1].padStart(2, '0');
+            const month = dmy[2].padStart(2, '0');
+            return `${dmy[3]}-${month}-${day}`;
+        }
+        return '';
+    }
+
+    function updateFamilyUIState() {
+        const count = familyContainer ? familyContainer.querySelectorAll('.family-member-card').length : 0;
+        if (familyCountBadge) familyCountBadge.textContent = count;
+        if (familyEmptyState) familyEmptyState.classList.toggle('hidden', count > 0);
+    }
+
+    function clearFamilyMembers() {
+        if (familyContainer) familyContainer.innerHTML = '';
+        familyIndex = 0;
+        updateFamilyUIState();
+    }
+
+    function addFamilyMemberRow(member = {}) {
+        if (!familyContainer) return;
+        const idx = familyIndex++;
+        const rawDate = member.date_of_birth || member.age_or_dob || '';
+        const dobValue = normalizeDate(rawDate);
+        const genderValue = normalizeGender(member.gender);
+
+        const noteParts = [];
+        if (member.notes) noteParts.push(String(member.notes).trim());
+        if (member.father_or_spouse) noteParts.push(`Father/Spouse: ${String(member.father_or_spouse).trim()}`);
+        if (member.age_or_dob && !dobValue) noteParts.push(`Age/DOB: ${String(member.age_or_dob).trim()}`);
+        const notesValue = noteParts.join(' | ');
+
+        const card = document.createElement('div');
+        card.className = 'family-member-card bg-gray-50 border border-gray-200 rounded-xl p-4 relative';
+        card.innerHTML = `
+            <div class="flex items-center justify-between mb-3">
+                <span class="family-row-label text-xs font-bold text-purple-700 uppercase tracking-wider">Family Member</span>
+                <button type="button" class="remove-family-btn text-red-500 hover:text-red-700 text-xs font-semibold flex items-center" title="Remove family member">
+                    <svg class="w-4 h-4 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    Remove
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Full Name <span class="text-red-500">*</span></label>
+                    <input type="text" name="family[${idx}][name]" value="${escapeHtml(member.name)}" required class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Relationship</label>
+                    <input type="text" name="family[${idx}][relationship]" value="${escapeHtml(member.relationship)}" placeholder="e.g. Wife, Son, Daughter" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Gender</label>
+                    <select name="family[${idx}][gender]" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                        <option value="" ${genderValue === '' ? 'selected' : ''}>Select</option>
+                        <option value="male" ${genderValue === 'male' ? 'selected' : ''}>Male</option>
+                        <option value="female" ${genderValue === 'female' ? 'selected' : ''}>Female</option>
+                        <option value="other" ${genderValue === 'other' ? 'selected' : ''}>Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Mobile</label>
+                    <input type="text" name="family[${idx}][mobile]" value="${escapeHtml(member.mobile)}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Date of Birth</label>
+                    <input type="date" name="family[${idx}][date_of_birth]" value="${escapeHtml(dobValue)}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Gotra</label>
+                    <input type="text" name="family[${idx}][gotra]" value="${escapeHtml(member.gotra)}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Education</label>
+                    <input type="text" name="family[${idx}][education]" value="${escapeHtml(member.education)}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Occupation</label>
+                    <input type="text" name="family[${idx}][occupation]" value="${escapeHtml(member.occupation)}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Blood Group</label>
+                    <input type="text" name="family[${idx}][blood_group]" value="${escapeHtml(member.blood_group)}" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Notes</label>
+                    <input type="text" name="family[${idx}][notes]" value="${escapeHtml(notesValue)}" placeholder="Father/Spouse, Age, or extra details" class="w-full rounded-lg border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 text-sm py-2">
+                </div>
+            </div>
+        `;
+
+        card.querySelector('.remove-family-btn').addEventListener('click', () => {
+            card.remove();
+            updateFamilyUIState();
+        });
+
+        familyContainer.appendChild(card);
+        updateFamilyUIState();
+    }
+
+    if (addFamilyMemberBtn) {
+        addFamilyMemberBtn.addEventListener('click', () => addFamilyMemberRow({}));
+    }
+
+    // Restore old family member inputs if server-side validation failed
+    const oldFamilyMembers = @json(array_values((array) old('family', [])));
+    if (Array.isArray(oldFamilyMembers) && oldFamilyMembers.length > 0) {
+        oldFamilyMembers.forEach(member => addFamilyMemberRow(member));
+    } else {
+        updateFamilyUIState();
+    }
 
     // Trigger input click
     if (dropzone) {
@@ -145,6 +320,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (previewContainer) previewContainer.classList.add('hidden');
             if (dropzone) dropzone.classList.remove('hidden');
             if (loadingState) loadingState.classList.add('hidden');
+            clearFamilyMembers();
         });
     }
 
@@ -218,7 +394,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 mapField('address2', aiData.address2);
                 mapField('office_address', aiData.office_address);
 
-                alert('Slip scanned and fields mapped successfully!');
+                // Populate extracted family members
+                clearFamilyMembers();
+                const familyMembers = Array.isArray(aiData.family_members)
+                    ? aiData.family_members
+                    : (Array.isArray(aiData.family) ? aiData.family : []);
+                const validMembers = familyMembers.filter(m => m && typeof m === 'object' && Object.values(m).some(v => v !== null && v !== undefined && String(v).trim() !== ''));
+                validMembers.forEach(member => addFamilyMemberRow(member));
+
+                alert(`Slip scanned successfully! Customer details and ${validMembers.length} family member(s) mapped.`);
             } else {
                 alert('Mapping failed: ' + (result.message || 'Unknown structure error matching keys.'));
             }

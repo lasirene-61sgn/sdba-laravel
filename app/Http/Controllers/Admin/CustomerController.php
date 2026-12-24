@@ -419,6 +419,22 @@ class CustomerController extends Controller
      */
     public function store(Request $request)
     {
+        // Ignore completely empty family rows before validation (preserving keys for file inputs)
+        if ($request->has('family') && is_array($request->input('family'))) {
+            $filteredFamily = array_filter($request->input('family'), function ($member) {
+                if (!is_array($member)) {
+                    return false;
+                }
+                foreach ($member as $value) {
+                    if (is_string($value) ? trim($value) !== '' : !empty($value)) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+            $request->merge(['family' => $filteredFamily ?: null]);
+        }
+
         // 1. Validate customer details + family arrays
         $validatedData = $request->validate([
             'name' => 'required|string|max:100',
@@ -456,11 +472,16 @@ class CustomerController extends Controller
 
             // Family validation rules
             'family' => 'nullable|array',
-            'family.*.name' => 'required_with:family|string|max:100',
+            'family.*.name' => 'required|string|max:100',
             'family.*.relationship' => 'nullable|string|max:100',
             'family.*.gender' => 'nullable|in:male,female,other',
             'family.*.mobile' => 'nullable|string|max:20',
             'family.*.date_of_birth' => 'nullable|date',
+            'family.*.gotra' => 'nullable|string|max:100',
+            'family.*.occupation' => 'nullable|string|max:100',
+            'family.*.education' => 'nullable|string|max:100',
+            'family.*.blood_group' => 'nullable|string|max:10',
+            'family.*.notes' => 'nullable|string',
             'family.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'family.*.link' => 'nullable|string|max:255',
             'family.*.pdf' => 'nullable|file|mimes:pdf|max:5048',
@@ -896,16 +917,23 @@ class CustomerController extends Controller
                 "  \"family_members\": [\n" .
                 "    {\n" .
                 "      \"name\": \"Name of family member\",\n" .
-                "      \"father_or_spouse\": \"Father/Spouse Name\",\n" .
-                "      \"age_or_dob\": \"Age or DOB\",\n" .
-                "      \"mobile\": \"Mobile Number\"\n" .
+                "      \"relationship\": \"Relationship with head of family (e.g. WIFE, SON, DAUGHTER, FATHER, MOTHER) or null\",\n" .
+                "      \"gender\": \"male, female, or other in lowercase, or null\",\n" .
+                "      \"father_or_spouse\": \"Father/Spouse Name or null\",\n" .
+                "      \"age_or_dob\": \"Age or DOB as written or null\",\n" .
+                "      \"date_of_birth\": \"YYYY-MM-DD if full date of birth is written, else null\",\n" .
+                "      \"mobile\": \"Mobile Number or null\",\n" .
+                "      \"gotra\": \"Gotra if written or null\",\n" .
+                "      \"education\": \"Education if written or null\",\n" .
+                "      \"occupation\": \"Occupation if written or null\",\n" .
+                "      \"blood_group\": \"Blood group if written or null\"\n" .
                 "    }\n" .
                 "  ]\n" .
                 "}\n\n" .
                 "STRICT RULES:\n" .
                 "1. Respond ONLY with a clean, raw JSON object string. Do not include markdown ticks like ```json.\n" .
-                "2. Translate or transliterate any native handwriting text into UPPERCASE ENGLISH CHARACTERS.\n" .
-                "3. Extract all family members from the table into the family_members array.";
+                "2. Translate or transliterate any native handwriting text into UPPERCASE ENGLISH CHARACTERS (except gender which must be lowercase: male, female, or other).\n" .
+                "3. Extract all non-empty family member rows from the table into the family_members array. Use null for missing/unreadable fields.";
 
             // 4. Construct the standard payload for the official Google Gemini 1.5 Flash Vision Endpoint
             $payload = [
