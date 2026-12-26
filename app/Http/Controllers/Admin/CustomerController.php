@@ -9,6 +9,7 @@ use App\Models\SubCategory;
 use App\Models\Village;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -1005,6 +1006,116 @@ class CustomerController extends Controller
     public function scanCreateForm()
     {
         return view('admin.customer.scan-create');
+    }
+
+    /**
+     * Store multiple scanned customers and their family members atomically.
+     */
+    public function storeMultiple(Request $request)
+    {
+        if ($request->has('customers') && is_array($request->input('customers'))) {
+            $cleanedCustomers = [];
+
+            foreach ($request->input('customers') as $customerData) {
+                if (!is_array($customerData)) {
+                    continue;
+                }
+
+                // Filter out completely empty family rows
+                $filteredFamily = [];
+                if (!empty($customerData['family']) && is_array($customerData['family'])) {
+                    foreach ($customerData['family'] as $member) {
+                        if (!is_array($member)) {
+                            continue;
+                        }
+                        $hasMemberData = false;
+                        foreach ($member as $value) {
+                            if (is_string($value) ? trim($value) !== '' : !empty($value)) {
+                                $hasMemberData = true;
+                                break;
+                            }
+                        }
+                        if ($hasMemberData) {
+                            $filteredFamily[] = $member;
+                        }
+                    }
+                }
+
+                $customerData['family'] = $filteredFamily;
+
+                // Skip completely empty customer cards (ignoring default status field)
+                $hasCustomerData = !empty($filteredFamily);
+                if (!$hasCustomerData) {
+                    foreach ($customerData as $key => $value) {
+                        if (in_array($key, ['family', 'status'], true)) {
+                            continue;
+                        }
+                        if (is_string($value) ? trim($value) !== '' : !empty($value)) {
+                            $hasCustomerData = true;
+                            break;
+                        }
+                    }
+                }
+
+                if ($hasCustomerData) {
+                    $cleanedCustomers[] = $customerData;
+                }
+            }
+
+            $request->merge(['customers' => $cleanedCustomers]);
+        }
+
+        $validated = $request->validate([
+            'customers' => 'required|array|min:1',
+            'customers.*.name' => 'required|string|max:100',
+            'customers.*.father_name' => 'nullable|string|max:100',
+            'customers.*.gotra' => 'nullable|string|max:100',
+            'customers.*.label_name' => 'nullable|string|max:100',
+            'customers.*.city' => 'nullable|string|max:100',
+            'customers.*.pincode' => 'nullable|string|max:10',
+            'customers.*.mobile' => 'nullable|string|max:20',
+            'customers.*.address2' => 'nullable|string|max:150',
+            'customers.*.office_address' => 'nullable|string|max:500',
+            'customers.*.status' => 'nullable|in:active,inactive',
+
+            'customers.*.family' => 'nullable|array',
+            'customers.*.family.*.name' => 'required|string|max:100',
+            'customers.*.family.*.relationship' => 'nullable|string|max:100',
+            'customers.*.family.*.gender' => 'nullable|in:male,female,other',
+            'customers.*.family.*.mobile' => 'nullable|string|max:20',
+            'customers.*.family.*.date_of_birth' => 'nullable|date',
+            'customers.*.family.*.gotra' => 'nullable|string|max:100',
+            'customers.*.family.*.education' => 'nullable|string|max:100',
+            'customers.*.family.*.occupation' => 'nullable|string|max:100',
+            'customers.*.family.*.blood_group' => 'nullable|string|max:10',
+            'customers.*.family.*.notes' => 'nullable|string',
+        ]);
+
+        $adminId = $this->getCurrentAdminId();
+        $savedCustomers = 0;
+        $savedFamilyMembers = 0;
+
+        DB::transaction(function () use ($validated, $adminId, &$savedCustomers, &$savedFamilyMembers) {
+            foreach ($validated['customers'] as $customerInput) {
+                $familyRows = $customerInput['family'] ?? [];
+                unset($customerInput['family']);
+
+                $customerInput['admin_id'] = $adminId;
+                $customerInput['status'] = $customerInput['status'] ?? 'active';
+
+                $customer = Customer::create($customerInput);
+                $savedCustomers++;
+
+                foreach ($familyRows as $familyData) {
+                    $customer->familyMembers()->create($familyData);
+                    $savedFamilyMembers++;
+                }
+            }
+        });
+
+        return redirect()
+            ->route('admin.customer.index')
+            ->with('success', "{$savedCustomers} customer(s) and {$savedFamilyMembers} family member(s) saved successfully!");
     }
 
     public function indexFamilyMember(Customer $customer)
